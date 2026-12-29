@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كويز الحركة والسرعة والتسارع — حاجي حسام الدين</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    body { font-family: "Tahoma", "Segoe UI", system-ui, sans-serif; background: #f4f6f9; margin: 0; padding: 24px; color: #1f2937; }
+    .card { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 28px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+    .author { font-size: 14px; font-weight: 700; color: #374151; background: #f3f4f6; padding: 8px 14px; border-radius: 8px; margin-bottom: 14px; }
+    .meta { display: flex; justify-content: space-between; font-size: 14px; color: #6b7280; margin-bottom: 12px; }
+    .stage { font-weight: 700; color: #2563eb; margin-bottom: 10px; }
+    .question { font-size: 21px; line-height: 1.9; margin-bottom: 20px; }
+    .options { display: grid; gap: 12px; }
+    button.opt { text-align: right; padding: 14px 18px; border: 1.5px solid #d1d5db; border-radius: 10px; background: #fff; font-size: 17px; cursor: pointer; transition: .15s; }
+    button.opt:hover:not(:disabled) { border-color: #2563eb; background: #eff6ff; }
+    button.opt.correct { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+    button.opt.wrong { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+    .katex-display { margin: 8px 0; }
+    .katex { direction: ltr; unicode-bidi: isolate; font-size: 1.05em; }
+    .feedback { margin-top: 18px; padding: 14px 16px; border-radius: 10px; display: none; line-height: 1.8; }
+    .feedback.ok { display: block; background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+    .feedback.bad { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .nav { display: flex; justify-content: space-between; margin-top: 24px; gap: 12px; }
+    .nav button { padding: 10px 20px; border-radius: 9px; border: none; background: #111827; color: #fff; font-size: 15px; cursor: pointer; }
+    .nav button:disabled { background: #9ca3af; color: #f9fafb; cursor: not-allowed; }
+    .footer { margin-top: 22px; padding-top: 14px; border-top: 1px solid #e5e7eb; font-size: 13px; color: #6b7280; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="author">إعداد الأستاذ: حاجي حسام الدين</div>
+    <div class="meta">
+      <span id="progress">السؤال 1 من 10</span>
+      <span id="score">النتيجة: 0</span>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="nav">
+      <button id="prevBtn" onclick="move(-1)">السابق</button>
+      <button id="nextBtn" onclick="move(1)">التالي</button>
+    </div>
+    <div class="footer">حاجي حسام الدين — فيزياء وكيمياء</div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        stage: "المرحلة 1: ربط المحور بإشارة السرعة",
+        q: "إذا كانت السرعة في جهة محور الحركة \\((Ox)\\) ، فإن إشارة مركبتها الجبرية \\(v_x\\) هي:",
+        options: ["موجبة \\((+)\\)", "سالبة \\((-)\\)", "معدومة \\((0)\\)"],
+        answer: 0,
+        explain: "أحسنت؛ لأن الإسقاط يوافق جهة المحور الموجب."
+      },
+      {
+        stage: "المرحلة 1: ربط المحور بإشارة السرعة",
+        q: "إذا كانت السرعة عكس جهة محور الحركة \\((Ox)\\) ، فإن إشارة مركبتها الجبرية \\(v_x\\) هي:",
+        options: ["موجبة \\((+)\\)", "سالبة \\((-)\\)", "معدومة \\((0)\\)"],
+        answer: 1,
+        explain: "أحسنت؛ لأن الشعاع يعاكس الاتجاه الموجب."
+      },
+      {
+        stage: "المرحلة 2: ربط تغيّر السرعة بإشارة التسارع",
+        q: "إذا كانت \\(v_x\\) تتزايد مع الزمن، فإن إشارة مركبة التسارع \\(a_x\\) تكون:",
+        options: ["موجبة \\((a_x > 0)\\)", "سالبة \\((a_x < 0)\\)", "ثابتة بالضرورة صفر"],
+        answer: 0,
+        explain: "موجبة لأن معدل التغير \\(a_x = \\frac{dv_x}{dt} > 0\\)."
+      },
+      {
+        stage: "المرحلة 2: ربط تغيّر السرعة بإشارة التسارع",
+        q: "إذا كانت \\(v_x\\) تتناقص مع الزمن، فإن إشارة مركبة التسارع \\(a_x\\) تكون:",
+        options: ["موجبة \\((a_x > 0)\\)", "سالبة \\((a_x < 0)\\)", "غير معرّفة"],
+        answer: 1,
+        explain: "سالبة لأن معدل التغير \\(a_x = \\frac{dv_x}{dt} < 0\\)."
+      },
+      {
+        stage: "المرحلة 3: الجداء وتحديد طبيعة الحركة",
+        q: "حالة النزول: \\(v_x > 0\\) و \\(a_x > 0 \\Rightarrow\\) الجداء \\(a_x \\cdot v_x\\) يكون:",
+        options: [
+          "أكبر من الصفر، والحركة متسارعة (ومستقيمة متسارعة بانتظام إذا كان \\(a_x\\) ثابتًا)",
+          "أصغر من الصفر، والحركة متباطئة",
+          "يساوي الصفر، والحركة منتظمة"
+        ],
+        answer: 0,
+        explain: "لأن جداء مقدارين موجبين موجب \\((a_x \\cdot v_x > 0)\\)."
+      },
+      {
+        stage: "المرحلة 3: الجداء وتحديد طبيعة الحركة",
+        q: "حالة الصعود (مع محور نحو الأعلى): \\(v_x > 0\\) و \\(a_x < 0 \\Rightarrow\\) الجداء \\(a_x \\cdot v_x\\) يكون:",
+        options: [
+          "أكبر من الصفر، والحركة متسارعة",
+          "أصغر من الصفر، والحركة متباطئة (ومستقيمة متباطئة بانتظام إذا كان \\(a_x\\) ثابتًا)",
+          "أصغر من الصفر، والحركة متسارعة"
+        ],
+        answer: 1,
+        explain: "لأن \\(a_x\\) و \\(v_x\\) متعاكسان في الإشارة، فجداؤهما سالب \\((a_x \\cdot v_x < 0)\\)."
+      },
+      {
+        stage: "المرحلة 4: تطبيقات متقدمة على المستوى المائل",
+        q: "في مرحلة الصعود على مستوى مائل مع اختيار \\((Ox)\\) نحو الأعلى، تكون \\(v_x > 0\\) والسرعة تتناقص. ما إشارة \\(a_x\\) و \\(a_x \\cdot v_x\\)؟",
+        options: [
+          "A. \\(a_x < 0\\) و \\(a_x \\cdot v_x < 0\\)",
+          "B. \\(a_x < 0\\) و \\(a_x \\cdot v_x > 0\\)",
+          "C. \\(a_x = 0\\) و \\(a_x \\cdot v_x = 0\\)",
+          "D. \\(a_x > 0\\) و \\(a_x \\cdot v_x > 0\\)"
+        ],
+        answer: 0,
+        explain: "بما أن \\(v_x\\) تتناقص فإن \\(a_x < 0\\)، وبما أن \\(v_x > 0\\) فإن الجداء \\(a_x \\cdot v_x < 0\\)."
+      },
+      {
+        stage: "المرحلة 4: تطبيقات متقدمة على المستوى المائل",
+        q: "إذا كان \\(v_x < 0\\) (الجسم يتحرك عكس المحور) و \\(a_x < 0\\) (التسارع عكس المحور أيضًا)، فما طبيعة الحركة؟",
+        options: [
+          "A. مستقيمة منتظمة",
+          "B. ساكنة",
+          "C. مستقيمة متسارعة",
+          "D. مستقيمة متباطئة"
+        ],
+        answer: 2,
+        explain: "لأن \\(a_x\\) و \\(v_x\\) لهما نفس الإشارة (كلاهما سالب)، فيكون الجداء \\(a_x \\cdot v_x > 0\\)، إذن الحركة متسارعة."
+      },
+      {
+        stage: "المرحلة 4: تطبيقات متقدمة على المستوى المائل",
+        q: "إذا كان منحنى قيمة السرعة (الطويلة) \\(v(t)\\) متزايدًا، فهل يكفي ذلك لمعرفة إشارة \\(a_x\\) دون معرفة جهة الحركة؟",
+        options: [
+          "A. نعم، \\(a_x\\) موجبة دائمًا",
+          "B. لا، لأن \\(v_x\\) تساوي صفرًا",
+          "C. نعم، إذا كانت الزاوية \\(30^\\circ\\)",
+          "D. لا، يجب معرفة جهة الحركة بالنسبة للمحور"
+        ],
+        answer: 3,
+        explain: "لا يكفي؛ لأن تزايد طويلة السرعة يعني أن \\(a_x \\cdot v_x > 0\\)، فقد تكون \\(a_x > 0\\) مع \\(v_x > 0\\) أو \\(a_x < 0\\) مع \\(v_x < 0\\)."
+      },
+      {
+        stage: "المرحلة 4: تطبيقات متقدمة على المستوى المائل",
+        q: "في حركة مستقيمة متسارعة بانتظام وفق \\((Ox)\\)، أي العبارات التالية تعبر بدقة عن شرط طبيعة الحركة؟",
+        options: [
+          "A. \\(v_x > 0\\) فقط",
+          "B. \\(a_x = 0\\) مع \\(v_x > 0\\)",
+          "C. \\(a_x \\cdot v_x < 0\\) مع \\(a_x\\) ثابتة",
+          "D. \\(a_x \\cdot v_x > 0\\) مع \\(a_x\\) ثابتة"
+        ],
+        answer: 3,
+        explain: "شرط التسارع هو \\(a_x \\cdot v_x > 0\\)، وشرط الانتظام هو أن تكون \\(a_x\\) ثابتة غير معدومة."
+      }
+    ];
+
+    let idx = 0;
+    let score = 0;
+    const answered = Array(questions.length).fill(null);
+
+    function typeset() {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.querySelector(".card"), {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function render() {
+      const item = questions[idx];
+      document.getElementById("progress").textContent = `السؤال ${idx + 1} من ${questions.length}`;
+      document.getElementById("score").textContent = `النتيجة: ${score}`;
+      document.getElementById("stage").textContent = item.stage;
+      document.getElementById("question").innerHTML = item.q;
+
+      const optBox = document.getElementById("options");
+      optBox.innerHTML = "";
+      item.options.forEach((text, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt";
+        btn.innerHTML = text;
+        if (answered[idx] !== null) {
+          btn.disabled = true;
+          if (i === item.answer) btn.classList.add("correct");
+          if (i === answered[idx] && i !== item.answer) btn.classList.add("wrong");
+        }
+        btn.onclick = () => pick(i);
+        optBox.appendChild(btn);
+      });
+
+      const fb = document.getElementById("feedback");
+      if (answered[idx] !== null) {
+        const ok = answered[idx] === item.answer;
+        fb.className = `feedback ${ok ? "ok" : "bad"}`;
+        fb.innerHTML = (ok ? "<strong>إجابة صحيحة:</strong> " : "<strong>إجابة خاطئة:</strong> ") + item.explain;
+      } else {
+        fb.className = "feedback";
+        fb.style.display = "none";
+      }
+
+      document.getElementById("prevBtn").disabled = idx === 0;
+      document.getElementById("nextBtn").textContent = idx === questions.length - 1 ? "إنهاء" : "التالي";
+
+      typeset();
+    }
+
+    function pick(i) {
+      if (answered[idx] !== null) return;
+      answered[idx] = i;
+      if (i === questions[idx].answer) score++;
+      render();
+    }
+
+    function move(delta) {
+      if (idx + delta >= 0 && idx + delta < questions.length) {
+        idx += delta;
+        render();
+      } else if (delta > 0) {
+        alert(`أنهيت الكويز! نتيجتك: ${score} من ${questions.length}`);
+      }
+    }
+
+    window.addEventListener("load", render);
+  </script>
+</body>
+</html>
